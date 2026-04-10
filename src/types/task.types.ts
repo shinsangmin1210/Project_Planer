@@ -38,4 +38,5 @@ export interface TaskCreateRequest {
   progress?: number;
   estimatedHours?: number;
   actualHours?: number;
+  subTasks?: SubTask[];
 }

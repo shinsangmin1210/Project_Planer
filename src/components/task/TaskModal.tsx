@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -5,7 +6,8 @@ import { z } from "zod";
 import { X } from "lucide-react";
 import { useMilestones } from "@/hooks/queries/useMilestones";
 import { useModeStore } from "@/store/modeStore";
-import type { Task, TaskCreateRequest } from "@/types/task.types";
+import type { Task, TaskCreateRequest, SubTask } from "@/types/task.types";
+import { SubTaskList } from "./SubTaskList";
 
 const taskSchema = z.object({
   title: z.string().min(1, "제목을 입력하세요"),
@@ -35,6 +37,11 @@ interface Props {
 export function TaskModal({ open, onOpenChange, initial, fixedMilestoneId, onSubmit }: Props) {
   const { activeProjectId } = useModeStore();
   const { data: milestones = [] } = useMilestones(activeProjectId ?? 0, { enabled: !fixedMilestoneId });
+  const [subTasks, setSubTasks] = useState<SubTask[]>(initial?.subTasks ?? []);
+
+  useEffect(() => {
+    setSubTasks(initial?.subTasks ?? []);
+  }, [initial?.id]);
 
   const {
     register,
@@ -63,8 +70,9 @@ export function TaskModal({ open, onOpenChange, initial, fixedMilestoneId, onSub
   });
 
   async function handleFormSubmit(data: FormData) {
-    await onSubmit({ ...(data as TaskCreateRequest), milestoneId: data.milestoneId });
+    await onSubmit({ ...(data as TaskCreateRequest), milestoneId: data.milestoneId, subTasks });
     reset();
+    setSubTasks([]);
     onOpenChange(false);
   }
 
@@ -181,6 +189,10 @@ export function TaskModal({ open, onOpenChange, initial, fixedMilestoneId, onSub
                 <input type="number" {...register("actualHours")} min={0}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
+            </div>
+
+            <div className="border-t border-gray-100 pt-4">
+              <SubTaskList subTasks={subTasks} onChange={setSubTasks} />
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

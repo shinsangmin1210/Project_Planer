@@ -73,7 +73,11 @@ export async function updateTask(
   data: Partial<TaskCreateRequest>
 ): Promise<{ id: number; updatedAt: string }> {
   const task = MOCK_TASKS.find((t) => t.id === taskId);
-  if (task) Object.assign(task, data);
+  if (task) {
+    const { subTasks, ...rest } = data;
+    Object.assign(task, rest);
+    if (subTasks !== undefined) task.subTasks = subTasks;
+  }
   return { id: taskId, updatedAt: new Date().toISOString() };
 }
 
